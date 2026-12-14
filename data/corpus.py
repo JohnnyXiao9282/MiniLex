@@ -1,33 +1,21 @@
-"""Phase 1: corpus loading and train/validation splitting."""
-
-
 class Corpus:
-  """Holds raw text and produces a contiguous train/validation split."""
-
   def __init__(self, text: str):
-    """Store the text.
-
-    Raises ValueError if text is empty.
-    """
-    # TODO: validate and store text
-    raise NotImplementedError
+    if not text:
+      raise ValueError("text must not be empty")
+    self.text = text
 
   @classmethod
   def from_file(cls, path: str, encoding: str = "utf-8") -> "Corpus":
-    """Read a file, normalize "\\r\\n" to "\\n", and return a Corpus."""
-    # TODO: read file, normalize line endings, return cls(text)
-    raise NotImplementedError
+    with open(path, "r", encoding=encoding, newline="") as f:
+      text = f.read()
+    text = text.replace("\r\n", "\n")
+    return cls(text)
 
   def __len__(self) -> int:
-    """Return the number of characters in the corpus."""
-    # TODO
-    raise NotImplementedError
+    return len(self.text)
 
   def split(self, val_fraction: float = 0.1) -> tuple:
-    """Return (train_text, val_text) using a contiguous split.
-
-    Split index is int(len(text) * (1 - val_fraction)).
-    Raises ValueError unless 0 < val_fraction < 1.
-    """
-    # TODO: validate val_fraction, slice text at the split index
-    raise NotImplementedError
+    if not 0 < val_fraction < 1:
+      raise ValueError("val_fraction must be in (0, 1)")
+    idx = int(len(self.text) * (1 - val_fraction))
+    return self.text[:idx], self.text[idx:]
